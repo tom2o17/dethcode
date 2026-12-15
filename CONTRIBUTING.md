@@ -50,30 +50,25 @@ Btw. this will be improved soon ;)
 ## Quick dev mode
 
 For changes to `packages/ethereum-viewer` only. This skips the VS Code clone and
-compile, Yarn and the certs: webpack watches the extension and
-[`@vscode/test-web`](https://github.com/microsoft/vscode-test-web) serves it in
-a stock VS Code for the Web (Insiders) on http://localhost:3000. Needs Node 20+.
+compile, Yarn and the certs: webpack watches the extension, and a small proxy
+(`packages/ethereum-viewer/scripts/quick-dev-server.js`) serves the deployed
+host from https://code.deth.net on http://localhost:3000, with the
+`ethereum-viewer` extension swapped for your local build. Same VS Code build,
+theme, settings, hidden UI and Solidity/Vyper extensions as production.
 
 ```
 pnpm install
 DETH_EXPLORER=fraxscan DETH_ADDRESS=0x... pnpm dev:quick
 ```
 
-Open http://localhost:3000. After saving a change, reload the page (or run
-"Developer: Reload Window"). The first run downloads VS Code Insiders into
-`packages/ethereum-viewer/.vscode-test-web`.
+Open http://localhost:3000, which redirects to the contract from the env vars,
+or any URL the production site takes, such as
+http://localhost:3000/address/0x6b175474e89094c44da98b954eedeac495271d0f?explorer=etherscan.
+After saving a change, reload the page. See `.env.example` for the env vars;
+`PORT` and `DETH_QUICK_UPSTREAM` are optional.
 
-The page URL doesn't reach the extension here, so `?explorer=` and `?address=`
-don't work. To switch contracts without restarting, set
-`ethereum-viewer.dev.explorer` and `ethereum-viewer.dev.address` in
-"Preferences: Open User Settings (JSON)" and reload; they override the env vars.
-Explorer names are the keys of `explorerApiUrls` in `src/explorer/networks.ts`.
-Without either, use "DethCode: Open smart contract from etherscan". Other builds
-can't reach this code, and production builds strip it.
-
-Not covered: anything in `vscode-host` (URL parsing, default settings, hidden
-UI, the bundled Solidity/Vyper extensions, so sources show as plain text) and
-`entrypoint`.
+Not covered: local changes to `vscode-host` (you get the deployed one) and
+`entrypoint`. Needs network access to code.deth.net.
 
 ## Production build
 
