@@ -47,6 +47,34 @@ After introducing changes to `packages/ethereum-viewer` run
 
 Btw. this will be improved soon ;)
 
+## Quick dev mode
+
+For changes to `packages/ethereum-viewer` only. This skips the VS Code clone and
+compile, Yarn and the certs: webpack watches the extension and
+[`@vscode/test-web`](https://github.com/microsoft/vscode-test-web) serves it in
+a stock VS Code for the Web (Insiders) on http://localhost:3000. Needs Node 20+.
+
+```
+pnpm install
+DETH_EXPLORER=fraxscan DETH_ADDRESS=0x... pnpm dev:quick
+```
+
+Open http://localhost:3000. After saving a change, reload the page (or run
+"Developer: Reload Window"). The first run downloads VS Code Insiders into
+`packages/ethereum-viewer/.vscode-test-web`.
+
+The page URL doesn't reach the extension here, so `?explorer=` and `?address=`
+don't work. To switch contracts without restarting, set
+`ethereum-viewer.dev.explorer` and `ethereum-viewer.dev.address` in
+"Preferences: Open User Settings (JSON)" and reload; they override the env vars.
+Explorer names are the keys of `explorerApiUrls` in `src/explorer/networks.ts`.
+Without either, use "DethCode: Open smart contract from etherscan". Other builds
+can't reach this code, and production builds strip it.
+
+Not covered: anything in `vscode-host` (URL parsing, default settings, hidden
+UI, the bundled Solidity/Vyper extensions, so sources show as plain text) and
+`entrypoint`.
+
 ## Production build
 
 Note: full, production build of VSCode host is painfully slow and takes ~0.5h

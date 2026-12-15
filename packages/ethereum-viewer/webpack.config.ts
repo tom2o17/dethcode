@@ -44,6 +44,15 @@ const webExtensionConfig: webpack.Configuration = {
     new webpack.ProvidePlugin({
       process: "process/browser",
     }),
+    // `pnpm dev:quick` only, see src/quickDev.ts. `undefined` in every other build.
+    new webpack.DefinePlugin({
+      QUICK_DEV_DEFAULTS: process.env.DETH_QUICK_DEV
+        ? JSON.stringify({
+            explorer: process.env.DETH_EXPLORER ?? "",
+            address: process.env.DETH_ADDRESS ?? "",
+          })
+        : "undefined",
+    }),
   ],
   externals: {
     vscode: "commonjs vscode",
